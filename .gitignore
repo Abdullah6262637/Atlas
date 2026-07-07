@@ -1,0 +1,65 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+web_build/
+
+# Build outputs
+dist/
+dist-electron/
+out/
+build/
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Rust compilation output
+core-rs/target/
+
+# Python caching and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+backend/venv/
+backend/env/
+.venv/
+env/
+venv/
+pip-selfcheck.json
+
+# Maturin / PyO3 build artifacts
+core-rs/.wheels/
+*.whl
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS metadata
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
