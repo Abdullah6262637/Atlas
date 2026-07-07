@@ -173,13 +173,25 @@ export default function App() {
     }, 1500);
   };
 
-  // Search execution trigger
   const handleSearch = (query: string) => {
     if (!query.trim()) return;
+    
+    let targetUrl = query.trim();
+    // Simple logic to detect if it's a domain or a search query
+    if (!targetUrl.includes(' ') && targetUrl.includes('.')) {
+      if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
+        targetUrl = 'https://' + targetUrl;
+      }
+    } else {
+      // It's a search query
+      const engineUrl = searchEngine === 'duckduckgo' 
+        ? 'https://duckduckgo.com/?q=' 
+        : 'https://www.google.com/search?q=';
+      targetUrl = engineUrl + encodeURIComponent(query);
+    }
+    
     setActiveQuery(query);
-    setCurrentView('search-results');
-    setActiveTab('home'); // keep sidebar state aligned
-    setIsSidebarCollapsed(true); // Automatically collapse sidebar on search
+    handleOpenPage(query, targetUrl, "");
   };
 
   // Simulated browser page navigation
@@ -390,9 +402,9 @@ export default function App() {
             activeWebpage && (
               <div className="webpage-toolbar-content no-drag" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <button 
-                  onClick={() => setCurrentView('search-results')}
+                  onClick={() => setCurrentView('home')}
                   className="webpage-nav-btn"
-                  title="Arama Sonuçlarına Dön"
+                  title="Ana Sayfaya Dön"
                 >
                   <ArrowLeft size={16} />
                 </button>
@@ -401,12 +413,7 @@ export default function App() {
                 </button>
                 <div className="webpage-address-indicator">
                   <Lock size={12} style={{ color: '#10b981', marginRight: '6px' }} />
-                  <span style={{ color: '#10b981', fontWeight: 500, marginRight: '4px' }}>https:</span>
-                  <span>{activeWebpage.url.replace('https://', '').replace(/ > /g, '/')}</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--text-secondary)', marginRight: '16px' }}>
-                  <Globe size={14} />
-                  <span>Atlas Güvenli Okuma Modu</span>
+                  <span>{activeWebpage.url}</span>
                 </div>
               </div>
             )
@@ -626,139 +633,13 @@ export default function App() {
                 {/* Simulated Browser Webpage Container */}
                 <div className="webpage-frame">
                   {/* Simulated Content Router (Wikipedia, News, Doc Portal depending on URL) */}
-                  <div className="webpage-content">
-                    
-                    {/* WIKIPEDIA MOCK LAYOUT */}
-                    {activeWebpage.url.includes('wikipedia.org') && (
-                      <div className="wiki-layout">
-                        {/* Wiki Left navigation */}
-                        <div className="wiki-sidebar">
-                          <div className="wiki-sidebar-logo">
-                            <span style={{ fontSize: '18px' }}>W</span>
-                            <span style={{ fontSize: '10px', color: '#555', marginLeft: '2px' }}>Vikipedi</span>
-                          </div>
-                          <ul className="wiki-sidebar-links">
-                            <li><a href="#" onClick={(e) => e.preventDefault()}>Ana Sayfa</a></li>
-                            <li><a href="#" onClick={(e) => e.preventDefault()}>Hakkımızda</a></li>
-                            <li><a href="#" onClick={(e) => e.preventDefault()}>Rastgele Madde</a></li>
-                            <li><a href="#" onClick={(e) => e.preventDefault()}>Katılım Yapın</a></li>
-                            <li><a href="#" onClick={(e) => e.preventDefault()}>Bağış Yapın</a></li>
-                          </ul>
-                        </div>
-                        {/* Wiki Main body */}
-                        <div className="wiki-main">
-                          <div className="wiki-header-container">
-                            <h2 className="wiki-title-text">{activeWebpage.title.split(' - ')[0]}</h2>
-                            <span style={{ fontSize: '11.5px', color: '#555' }}>Vikipedi, özgür ansiklopedi</span>
-                          </div>
-                          <div className="wiki-article-body">
-                            <div className="wiki-article-text">
-                              <p><strong>{activeQuery.charAt(0).toUpperCase() + activeQuery.slice(1)}</strong>, {activeWebpage.snippet}</p>
-                              <p>Bu kavram, disiplinler arası bir niteliğe sahip olup; tarih boyunca matematikçiler, mühendisler, dilbilimciler ve felsefeciler tarafından yoğun biçimde araştırılmıştır. Teknolojideki hızlı değişimler ile birlikte, bu alandaki araştırmalar ve yatırımlar son yıllarda katlanarak artmıştır.</p>
-                              <p>Modern çağda, bu kavrama dair teorik altyapının iş pratiklerine entegrasyonu tamamlanmış olup; bir sonraki evrede tamamen otonom ve akıllı karar destek sistemlerinin geliştirilmesi hedeflenmektedir. Bu doğrultuda veri güvenliği, etik standartlar ve sürdürülebilirlik en çok tartışılan konular arasında yer almaktadır.</p>
-                            </div>
-                            {/* Wiki Right Infobox */}
-                            <div className="wiki-infobox">
-                              <div className="wiki-infobox-header">{activeQuery.charAt(0).toUpperCase() + activeQuery.slice(1)}</div>
-                              <table className="wiki-infobox-table">
-                               <tbody>
-                                 <tr>
-                                   <th>Konu Sınıfı:</th>
-                                   <td>Genel Terim</td>
-                                 </tr>
-                                 <tr>
-                                   <th>Tür:</th>
-                                   <td>Ansiklopedik Madde</td>
-                                 </tr>
-                                 <tr>
-                                   <th>Dil:</th>
-                                   <td>Türkçe (TR)</td>
-                                 </tr>
-                                 <tr>
-                                   <th>Kaynak Güvenliği:</th>
-                                   <td>Yüksek (Akademik)</td>
-                                 </tr>
-                               </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* ATLAS HABER (PORTAL MOCK LAYOUT) */}
-                    {activeWebpage.url.includes('atlashaber.com') && (
-                      <div className="news-layout">
-                        {/* News Header Navbar */}
-                        <div className="news-navbar">
-                          <span className="news-logo">ATLAS HABER</span>
-                          <div className="news-nav-links">
-                            <span>Manşet</span>
-                            <span>Teknoloji</span>
-                            <span>Bilim</span>
-                            <span>Gelecek</span>
-                          </div>
-                        </div>
-                        {/* News Container */}
-                        <div className="news-container">
-                          <div className="news-main-col">
-                            <span className="news-article-category">Teknoloji & İnovasyon</span>
-                            <h2 className="news-article-title">{activeWebpage.title}</h2>
-                            <div className="news-meta">
-                              <span>Yazar: Atlas Editör Grubu</span>
-                              <span style={{ margin: '0 8px' }}>|</span>
-                              <span>Yayınlanma Tarihi: Bugün</span>
-                            </div>
-                            <div className="news-body-content">
-                              <p><strong>ATLAS TEKNOLOJİ SERVİSİ</strong> — {activeWebpage.snippet}</p>
-                              <p>Son dönemde yapılan araştırmalara göre, bu daldaki teknolojik inovasyonlar iş dünyasındaki eski alışkanlıkları tamamen değiştiriyor. Sektör temsilcilerinin katıldığı son zirvelerde, bu dönüşümün kaçınılmaz olduğu ve önümüzdeki beş yıl içinde tüm süreçlerin bu sisteme uyum sağlayacağı belirtildi.</p>
-                              <p>Özellikle yapay zeka hızlandırıcıları, yerel işlem birimleri ve yeni veri depolama standartlarının devreye girmesiyle birlikte, sistemlerin işlem yeteneği on katına çıktı. Bu durum, yeni girişimlerin (startup) ve büyük teknoloji şirketlerinin pazar payı rekabetinde en önemli belirleyici haline geldi.</p>
-                            </div>
-                          </div>
-                          {/* News Right Column Sidebar */}
-                          <div className="news-sidebar-col">
-                            <div className="news-widget-card">
-                              <h4 className="news-widget-title">En Çok Okunanlar</h4>
-                              <ul className="news-list-mini">
-                                <li className="news-list-item-mini">1. Yapay Zekada 2026 Trendleri</li>
-                                <li className="news-list-item-mini">2. Rust ile Masaüstü Mimarileri</li>
-                                <li className="news-list-item-mini">3. Atlas Web Motoru İncelemesi</li>
-                              </ul>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* ATLAS REHBER (DOCUMENTATION MOCK LAYOUT) */}
-                    {activeWebpage.url.includes('atlasrehber.com') && (
-                      <div className="doc-layout">
-                        {/* Doc Sidebar */}
-                        <div className="doc-sidebar">
-                          <span className="doc-sidebar-title">Geliştirici Rehberi</span>
-                          <ul className="doc-sidebar-links">
-                            <li className="active">1. Giriş ve Temeller</li>
-                            <li>2. Kurulum Adımları</li>
-                            <li>3. Gelişmiş Özellikler</li>
-                            <li>4. Hata Çözümleri</li>
-                          </ul>
-                        </div>
-                        {/* Doc Main Content */}
-                        <div className="doc-main">
-                          <div className="doc-breadcrumbs">Rehber &rsaquo; Eğitim &rsaquo; Başlangıç</div>
-                          <h2 className="doc-header">{activeWebpage.title.split(' | ')[0]}</h2>
-                          <div className="doc-body">
-                            <p><strong>Atlas Akademi Ders Notları:</strong> {activeWebpage.snippet}</p>
-                            <p>Bu eğitim modülünde, teorik bilgileri pratiğe dökmenizi sağlayacak kod blokları ve canlı test senaryoları tasarladık. Aşağıdaki terminal kod şablonunu inceleyerek sisteminize entegre edebilirsiniz:</p>
-                            <div className="doc-code-block">
-                              {`// Projeyi başlatmak için aşağıdaki adımları uygulayın:\n$ cd atlas-browser/frontend\n$ npm install\n$ npm run dev\n\n// Arama tetikleyici modülünü import edin:\nimport { handleSearch } from './App';\nconst query = "${activeQuery}";\nhandleSearch(query);`}
-                            </div>
-                            <p>Sistemin kurulumunu tamamladıktan sonra, performansı doğrulamak için backend ile kurulan WebSocket bağlantısının loglarını izleyebilirsiniz. Herhangi bir sorunda "Hata Çözümleri" sekmesini incelemeyi unutmayın.</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
+                  <div className="webpage-content" style={{ width: '100%', height: '100%', display: 'flex' }}>
+                    {/* @ts-ignore */}
+                    <webview
+                      src={activeWebpage.url}
+                      style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
+                      allowpopups="true"
+                    />
                   </div>
                 </div>
               </div>
