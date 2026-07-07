@@ -34,9 +34,9 @@ function createWindow() {
     height: 720,
     minWidth: 1000,
     minHeight: 600,
-    frame: false, // Frameless window
-    transparent: true,
-    titleBarStyle: 'hidden',
+    frame: true,
+    transparent: false,
+    title: "Atlas Tarayıcı",
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -49,7 +49,7 @@ function createWindow() {
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173');
     // Open DevTools if desired
-    // mainWindow.webContents.openDevTools();
+    mainWindow.webContents.openDevTools({ mode: 'detach' });
   } else {
     mainWindow.loadFile(path.join(__dirname, '..', 'frontend', 'dist', 'index.html'));
   }
